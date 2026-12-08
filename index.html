@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS212P Computer Architecture — Student Exam Prep &amp; Practice Generator</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE STYLES (100% OFFLINE PURE CSS)
+       ========================================================================= */
+    :root {
+      --indigo-950: #1e1b4b;
+      --indigo-900: #312e81;
+      --indigo-800: #3730a3;
+      --indigo-700: #4338ca;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --indigo-50:  #eef2ff;
+
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50:  #f8fafc;
+
+      --emerald-900: #064e3b;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50:  #ecfdf5;
+
+      --rose-800: #9f1239;
+      --rose-700: #be123c;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --rose-50:  #fff1f2;
+
+      --amber-800: #92400e;
+      --amber-100: #fef3c7;
+
+      --sky-800: #075985;
+      --sky-100: #e0f2fe;
+
+      --violet-800: #5b21b6;
+      --violet-100: #ede9fe;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--slate-100);
+      color: var(--slate-900);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       2. TOP HEADER & STATS BAR
+       ========================================================================= */
+    .app-header {
+      background: linear-gradient(135deg, var(--indigo-950), var(--indigo-800));
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(30, 27, 75, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #c7d2fe;
+      flex-shrink: 0;
+    }
+    .brand-uni {
+      font-size: 11px;
+      color: #c7d2fe;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .brand-title {
+      margin: 2px 0 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-pill .lbl { color: #e0e7ff; }
+    .stat-pill .val { font-weight: 800; font-family: var(--font-mono); color: #fff; }
+    .stat-pill .val-best { color: #6ee7b7; }
+
+    /* =========================================================================
+       3. MAIN LAYOUT, PANELS & CONTROLS
+       ========================================================================= */
+    .app-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Mode Switcher Bar */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .mode-toggle-group {
+      display: inline-flex;
+      background: var(--slate-100);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate-600);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover { color: var(--indigo-900); }
+    .mode-btn.active {
+      background: var(--indigo-600);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-500);
+      margin-bottom: 6px;
+    }
+    .select {
+      width: 100%;
+      border: 1px solid var(--slate-300);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-900);
+      background: #fff;
+    }
+    .select:focus {
+      outline: 2px solid var(--indigo-600);
+      outline-offset: 1px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-indigo { background: var(--indigo-600); color: #fff; }
+    .btn-indigo:hover { background: var(--indigo-700); }
+    .btn-emerald { background: var(--emerald-600); color: #fff; }
+    .btn-emerald:hover { background: var(--emerald-700); }
+    .btn-outline {
+      background: #fff;
+      color: var(--slate-700);
+      border: 1px solid var(--slate-300);
+    }
+    .btn-outline:hover { background: var(--slate-50); border-color: var(--slate-400); }
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--rose-700);
+      border: 1px solid #fecdd3;
+    }
+    .btn-danger-outline:hover { background: var(--rose-50); border-color: var(--rose-600); }
+
+    /* =========================================================================
+       4. COLLAPSIBLE CHEAT SHEET
+       ========================================================================= */
+    .cheat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .cheat-card {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+    }
+    .cheat-card h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--indigo-900);
+    }
+    .cheat-card ul { margin: 0; padding-left: 16px; }
+    .cheat-card li { margin-bottom: 4px; color: var(--slate-700); }
+
+    .mini-bar {
+      display: flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--slate-300);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .mini-bar div { padding: 4px 6px; }
+
+    /* =========================================================================
+       5. PRACTICE SET CARD, QUESTIONS & INTERACTIVE OPTIONS
+       ========================================================================= */
+    .practice-sheet {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .sheet-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--indigo-900);
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--indigo-950);
+    }
+    .sheet-sub {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .badge-fp { background: var(--sky-100); color: var(--sky-800); }
+    .badge-cache { background: var(--amber-100); color: var(--amber-800); }
+    .badge-utf8 { background: var(--violet-100); color: var(--violet-800); }
+    .badge-indigo { background: var(--indigo-100); color: var(--indigo-800); }
+
+    /* Quiz Score Banner */
+    .score-banner {
+      background: var(--indigo-50);
+      border: 1px solid var(--indigo-100);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .score-banner.perfect {
+      background: var(--emerald-50);
+      border-color: #a7f3d0;
+    }
+    .score-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--indigo-900);
+    }
+    .score-banner.perfect .score-num { color: var(--emerald-900); }
+
+    /* Problem Block */
+    .problem-block {
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+    .problem-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .problem-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--indigo-950);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .problem-stmt {
+      font-size: 13.5px;
+      color: var(--slate-800);
+      margin: 0 0 12px;
+      padding: 8px 12px;
+      background: var(--slate-50);
+      border-left: 4px solid var(--indigo-600);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .step-item {
+      border-top: 1px solid var(--slate-200);
+      padding: 10px 0;
+    }
+    .step-prompt {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 8px;
+    }
+    .q-pill {
+      display: inline-block;
+      background: var(--indigo-700);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+
+    /* Interactive & Study Guide Option Cards */
+    .opts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .opt-card {
+      border: 1.5px solid var(--slate-200);
+      background: #fff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      color: var(--slate-800);
+      transition: all 0.14s ease;
+      word-break: break-word;
+    }
+    .opt-card.clickable { cursor: pointer; }
+    .opt-card.clickable:hover {
+      border-color: var(--indigo-600);
+      background: var(--indigo-50);
+    }
+    .opt-card.selected {
+      border-color: var(--indigo-600);
+      background: var(--indigo-50);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+      font-weight: 700;
+    }
+    .opt-card.correct {
+      border-color: var(--emerald-600);
+      background: var(--emerald-50);
+      color: var(--emerald-900);
+      font-weight: 700;
+    }
+    .opt-card.wrong {
+      border-color: var(--rose-600);
+      background: var(--rose-50);
+      color: var(--rose-800);
+      font-weight: 700;
+    }
+    .opt-letter {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--slate-100);
+      color: var(--indigo-900);
+      font-weight: 800;
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-card.selected .opt-letter { background: var(--indigo-600); color: #fff; }
+    .opt-card.correct .opt-letter  { background: var(--emerald-600); color: #fff; }
+    .opt-card.wrong .opt-letter    { background: var(--rose-600); color: #fff; }
+    .opt-mark { margin-left: auto; font-weight: 800; font-size: 13px; }
+
+    /* =========================================================================
+       6. WORKED SOLUTIONS & VISUAL DIAGRAMS
+       ========================================================================= */
+    .solution-box {
+      margin-top: 12px;
+      background: var(--emerald-50);
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--slate-800);
+    }
+    .solution-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--emerald-900);
+      margin-bottom: 8px;
+    }
+    .sol-line { margin-bottom: 5px; }
+
+    /* Color-Coded Visual Bitfield / Cache / UTF-8 Diagrams */
+    .diagram-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .diag-box {
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-align: center;
+      border: 1px solid var(--slate-300);
+      background: #fff;
+    }
+    .diag-box small {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .diag-sign { background: var(--rose-50); border-color: #fda4af; color: var(--rose-800); }
+    .diag-exp  { background: var(--indigo-50); border-color: #a5b4fc; color: var(--indigo-900); }
+    .diag-mant { background: var(--sky-100); border-color: #7dd3fc; color: var(--sky-800); flex: 1; min-width: 190px; }
+
+    .diag-tag  { background: var(--amber-100); border-color: #fcd34d; color: var(--amber-800); flex: 1; }
+    .diag-idx  { background: var(--indigo-100); border-color: #a5b4fc; color: var(--indigo-900); flex: 1; }
+    .diag-off  { background: var(--emerald-100); border-color: #6ee7b7; color: var(--emerald-900); flex: 1; }
+
+    .diag-utf  { background: #fff; border-color: #c4b5fd; color: var(--slate-900); flex: 1; min-width: 110px; }
+    .utf-pref  { color: var(--rose-700); font-weight: 800; }
+    .utf-pay   { color: var(--indigo-700); font-weight: 800; }
+
+    /* Quiz Footer Action Bar */
+    .quiz-actions {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       7. MODAL & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--indigo-950);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      z-index: 70;
+    }
+
+    /* =========================================================================
+       8. A4 PRINT STYLING (SOLVED STUDY GUIDE PDF)
+       ========================================================================= */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 9.5pt !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      .app-main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+      .panel, .practice-sheet {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        padding: 10px 12px !important;
+        margin-bottom: 10px !important;
+      }
+      .problem-block {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        padding: 10px 12px !important;
+        margin-bottom: 10px !important;
+      }
+      .solution-box {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .opt-card { padding: 5px 8px !important; font-size: 8.8pt !important; }
+    }
+
+    @media (max-width: 640px) {
+      .opts-grid { grid-template-columns: 1fr; }
+      .header-inner { padding: 14px 14px; }
+      .app-main { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge">CS</div>
+        <div>
+          <div class="brand-uni">Mansoura University • Faculty of Computers &amp; Information Sciences</div>
+          <h1 class="brand-title">CS212P Computer Organization &amp; Architecture — Student Practice Portal</h1>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill">
+          <span class="lbl">Practice Sets:</span>
+          <span id="stat-sets" class="val">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="lbl">Best Quiz Score:</span>
+          <span id="stat-best" class="val val-best">—</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="app-main">
+
+    <!-- CONTROLS & MODE SWITCHER -->
+    <section class="panel no-print">
+      <div class="mode-bar">
+        <div class="mode-toggle-group" role="tablist">
+          <button id="btn-mode-quiz" class="mode-btn active" onclick="setViewMode('quiz')">
+            Interactive Quiz Mode
+          </button>
+          <button id="btn-mode-study" class="mode-btn" onclick="setViewMode('study')">
+            Solved Study Guide Mode
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-indigo" onclick="generateSets(1)">+ Generate New Set (+1)</button>
+          <button class="btn btn-outline" onclick="generateSets(5)">+ Generate 5 Sets</button>
+          <button class="btn btn-emerald" onclick="printStudyGuide()">Print / Save Solved Guide (PDF)</button>
+          <button class="btn btn-danger-outline" onclick="openResetModal()">Reset History</button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div>
+          <label class="field-label" for="set-selector">Active Practice Set</label>
+          <select id="set-selector" class="select" onchange="selectPracticeSet(Number(this.value))"></select>
+        </div>
+
+        <div>
+          <label class="field-label" for="topic-filter">Topic Filter</label>
+          <select id="topic-filter" class="select" onchange="setTopicFilter(this.value)">
+            <option value="ALL">All Topics (10-Question Mock Exam)</option>
+            <option value="FP">IEEE 754 Floating Point Only (4 Qs)</option>
+            <option value="CACHE">Direct Cache Mapping Only (4 Qs)</option>
+            <option value="UTF8">UTF-8 Character Encoding Only (2 Qs)</option>
+          </select>
+        </div>
+
+        <div>
+          <span class="field-label">Pool Guarantee</span>
+          <div style="font-size:12px; color:var(--slate-600); background:var(--slate-50); border:1px solid var(--slate-200); border-radius:10px; padding:7px 10px;">
+            100% unique sets stored in <span class="mono">localStorage</span> • Disjoint student practice numbers.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE QUICK FORMULA & RULES CHEAT SHEET -->
+    <section class="panel">
+      <div class="cheat-header" onclick="toggleCheatSheet()">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge badge-indigo">Cheat Sheet</span>
+          <strong style="font-size:14px; color:var(--indigo-950);">Quick Formula &amp; Rules Reference (IEEE 754 • Direct Cache • UTF-8)</strong>
+        </div>
+        <span id="cheat-toggle-lbl" class="no-print" style="font-size:12px; font-weight:700; color:var(--indigo-700);">Hide ▲</span>
+      </div>
+
+      <div id="cheat-body" class="cheat-grid">
+        <!-- IEEE 754 -->
+        <div class="cheat-card">
+          <h4>1. IEEE 754 Single Precision (32-Bit)</h4>
+          <div class="mini-bar">
+            <div style="background:var(--rose-100); color:var(--rose-800); width:14%;">S (1b)</div>
+            <div style="background:var(--indigo-100); color:var(--indigo-900); width:30%;">E (8b)</div>
+            <div style="background:var(--sky-100); color:var(--sky-800); width:56%;">Mantissa / Fraction (23b)</div>
+          </div>
+          <ul>
+            <li><strong>Sign (S):</strong> <span class="mono">0 = (+)</span>, <span class="mono">1 = (-)</span></li>
+            <li><strong>Biased Exponent:</strong> <span class="mono">E = e + 127</span> &nbsp;|&nbsp; <span class="mono">e = E - 127</span></li>
+            <li><strong>Normalized Value:</strong> <span class="mono">(-1)^S × (1.M)₂ × 2^e</span></li>
+            <li>Drop the implied leading <span class="mono">1.</span> when storing <span class="mono">M</span>; restore it when decoding.</li>
+          </ul>
+        </div>
+
+        <!-- Direct Cache Mapping -->
+        <div class="cheat-card">
+          <h4>2. Direct Cache Mapping (5 Key Formulas)</h4>
+          <div class="mini-bar">
+            <div style="background:var(--amber-100); color:var(--amber-800); flex:1;">Tag</div>
+            <div style="background:var(--indigo-100); color:var(--indigo-900); flex:1;">Line Index</div>
+            <div style="background:var(--emerald-100); color:var(--emerald-900); flex:1;">Block Offset</div>
+          </div>
+          <ul>
+            <li><strong>PA bits</strong> = <span class="mono">log₂(Main Memory Size)</span></li>
+            <li><strong>Offset bits</strong> = <span class="mono">log₂(Block Size)</span></li>
+            <li><strong>Cache Lines</strong> = <span class="mono">Cache Size ÷ Block Size = 2^(Index)</span></li>
+            <li><strong>Tag bits</strong> = <span class="mono">PA − (Index + Offset)</span></li>
+            <li><strong>Tag Directory</strong> = <span class="mono">(Lines × Tag bits) ÷ 8 Bytes</span></li>
+          </ul>
+        </div>
+
+        <!-- UTF-8 -->
+        <div class="cheat-card">
+          <h4>3. UTF-8 Variable-Length Templates</h4>
+          <ul class="mono" style="font-size:11.5px; padding-left:14px;">
+            <li><strong>1B</strong> (U+0000..007F): <span style="color:var(--indigo-700);">0xxxxxxx</span> (7b)</li>
+            <li><strong>2B</strong> (U+0080..07FF): <span style="color:var(--indigo-700);">110xxxxx 10xxxxxx</span> (11b)</li>
+            <li><strong>3B</strong> (U+0800..FFFF): <span style="color:var(--indigo-700);">1110xxxx 10xxxxxx 10xxxxxx</span> (16b)</li>
+            <li><strong>4B</strong> (U+10000..10FFFF): <span style="color:var(--indigo-700);">11110xxx 10xxxxxx ×3</span> (21b)</li>
+          </ul>
+          <div style="font-size:11.5px; color:var(--slate-600); margin-top:6px;">
+            Pad raw binary on the left to fill all <span class="mono">x</span> slots, then convert each 8-bit byte to Hex.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE PRACTICE SET CONTAINER -->
+    <section id="practice-container"></section>
+
+  </main>
+
+  <!-- ==================== RESET CONFIRMATION MODAL ==================== -->
+  <div id="reset-modal" class="modal-backdrop hidden no-print">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px; color:var(--rose-700); font-size:17px;">Reset Practice History?</h3>
+      <p style="margin:0 0 16px; font-size:13px; color:var(--slate-600);">
+        This will clear all saved practice sets, your best score, and deduplication history from <span class="mono">localStorage</span>, then generate 3 fresh practice sets.
+      </p>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeResetModal()">Cancel</button>
+        <button class="btn" style="background:var(--rose-600); color:#fff;" onclick="confirmResetHistory()">Yes, Reset History</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="toast hidden no-print"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. STORAGE KEYS & APPLICATION STATE
+     *************************************************************************/
+    const STORAGE_KEYS = {
+      SETS: 'cs212_student_sets_v1',
+      SIGS: 'cs212_student_sigs_v1',
+      BEST: 'cs212_student_best_v1',
+    };
+
+    let practiceSets = [];
+    let usedSigs = new Set();
+    let bestScore = null; // { score, total }
+
+    let activeSetId = 1;
+    let viewMode = 'quiz';      // 'quiz' | 'study'
+    let topicFilter = 'ALL';    // 'ALL' | 'FP' | 'CACHE' | 'UTF8'
+
+    // Per-set interactive quiz state: { [setId]: { answers: { [qKey]: optIdx }, checked: bool, revealSolutions: bool } }
+    const quizState = {};
+
+    /*************************************************************************
+     * 2. PURE MATH, BINARY, HEX & MCQ UTILITIES
+     *************************************************************************/
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const padBin = (n, bits) => (n >>> 0).toString(2).padStart(bits, '0');
+    const groupNibbles = (bin32) => bin32.match(/.{1,4}/g).join(' ');
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function formatBytes(exp) {
+      if (exp < 10) return `${Math.pow(2, exp)} Bytes`;
+      if (exp < 20) return `${Math.pow(2, exp - 10)} KB`;
+      if (exp < 30) return `${Math.pow(2, exp - 20)} MB`;
+      return `${Math.pow(2, exp - 30)} GB`;
+    }
+
+    function buildMCQ(prompt, correctText, distractors) {
+      const seen = new Set([correctText]);
+      const dList = [];
+      for (const d of distractors) {
+        if (d !== undefined && d !== null && !seen.has(d)) {
+          seen.add(d);
+          dList.push(d);
+        }
+        if (dList.length === 3) break;
+      }
+      let k = 1;
+      while (dList.length < 3) {
+        const fb = `${correctText} (Alt ${k++})`;
+        if (!seen.has(fb)) { seen.add(fb); dList.push(fb); }
+      }
+      const options = shuffle([correctText, ...dList]);
+      const answerIndex = options.indexOf(correctText);
+      return {
+        prompt,
+        options,
+        answerIndex,
+        answerLetter: ['A', 'B', 'C', 'D'][answerIndex],
+        correctText,
+      };
+    }
+
+    function exactDecToBin(absVal) {
+      const intPart = Math.floor(absVal);
+      let frac = Number((absVal - intPart).toFixed(10));
+      const intBin = intPart.toString(2);
+      if (frac === 0) return { intBin, fracBin: '0', fullBin: `${intBin}.0` };
+      let fracBin = '';
+      let guard = 0;
+      while (frac > 0 && guard < 12) {
+        const next = frac * 2;
+        const bit = Math.floor(next);
+        fracBin += bit;
+        frac = Number((next - bit).toFixed(10));
+        guard++;
+      }
+      return { intBin, fracBin, fullBin: `${intBin}.${fracBin}` };
+    }
+
+    /*************************************************************************
+     * 3. PROBLEM 1: IEEE 754 SINGLE-PRECISION (DISJOINT EVEN STUDENT POOL)
+     *    - Even integer parts 2..64 + {0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875}
+     *    - OR pure fractions {±0.125, ±0.25, ±0.375, ±0.5, ±0.625, ±0.75, ±0.875}
+     *    - Verified bit-for-bit with ArrayBuffer + DataView (Big-Endian)
+     *************************************************************************/
+    const EASY_FRACS = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
+    const EVEN_INTS  = Array.from({ length: 32 }, (_, idx) => (idx + 1) * 2); // 2, 4, ..., 64
+
+    function pickDisjointFloatValue(prefix) {
+      for (let tries = 0; tries < 600; tries++) {
+        const sign = Math.random() < 0.5 ? 1 : -1;
+        let val;
+        if (Math.random() < 0.18) {
+          val = sign * pick(EASY_FRACS);
+        } else {
+          val = sign * (pick(EVEN_INTS) + pick(EASY_FRACS));
+        }
+        const sig = `${prefix}:${val}`;
+        if (!usedSigs.has(sig)) {
+          usedSigs.add(sig);
+          return val;
+        }
+      }
+      return null;
+    }
+
+    function encodeIEEE754(val) {
+      const buf = new ArrayBuffer(4);
+      const dv = new DataView(buf);
+      dv.setFloat32(0, val, false); // Big-Endian
+      const u32 = dv.getUint32(0, false);
+      const bin32 = padBin(u32, 32);
+      const S = bin32[0];
+      const E_bin = bin32.slice(1, 9);
+      const E_dec = parseInt(E_bin, 2);
+      const e_act = E_dec - 127;
+      const M_23 = bin32.slice(9);
+      const M_short = M_23.replace(/0+$/, '') || '0';
+      const hex8 = u32.toString(16).toUpperCase().padStart(8, '0');
+      return { u32, bin32, S, E_bin, E_dec, e_act, M_23, M_short, hex8 };
+    }
+
+    function genFloatTypeA() {
+      const val = pickDisjointFloatValue('STU_FP_A');
+      if (val === null) return null;
+
+      const f = encodeIEEE754(val);
+      const absVal = Math.abs(val);
+      const signStr = val > 0 ? `+${absVal}` : `-${absVal}`;
+      const { fullBin } = exactDecToBin(absVal);
+      const first8M = f.M_23.slice(0, 8);
+
+      // Q1: Sign bit (S) & Normalized binary form (1.M × 2^e)
+      const q1 = buildMCQ(
+        `Sign bit (S) and normalized binary form (1.M₂ × 2^e) of ${signStr}₁₀:`,
+        `S = ${f.S}, 1.${f.M_short}₂ × 2^${f.e_act}`,
+        [
+          `S = ${f.S === '0' ? '1' : '0'}, 1.${f.M_short}₂ × 2^${f.e_act}`,
+          `S = ${f.S}, 1.${f.M_short}₂ × 2^${f.e_act + 1}`,
+          `S = ${f.S}, 1.${f.M_short}₂ × 2^${f.e_act - 1}`,
+        ]
+      );
+
+      // Q2: Biased Exponent (E = e + 127) in decimal & 8-bit binary
+      const altE = 127 - f.e_act === f.E_dec ? f.E_dec + 2 : 127 - f.e_act;
+      const q2 = buildMCQ(
+        `Biased Exponent (E = e + 127) in decimal and 8-bit binary:`,
+        `${f.E_dec}₁₀ = ${f.E_bin}₂`,
+        [
+          `${f.E_dec + 1}₁₀ = ${padBin(f.E_dec + 1, 8)}₂`,
+          `${f.E_dec - 1}₁₀ = ${padBin(f.E_dec - 1, 8)}₂`,
+          `${altE}₁₀ = ${padBin(altE, 8)}₂`,
+        ]
+      );
+
+      // Q3: First 8 bits of 23-bit Mantissa (after dropping hidden 1)
+      const flipBit = (str, idx) => str.slice(0, idx) + (str[idx] === '1' ? '0' : '1') + str.slice(idx + 1);
+      const withHidden1 = ('1' + f.M_23).slice(0, 8);
+      const q3 = buildMCQ(
+        `First 8 bits of the 23-bit Mantissa field (after dropping the hidden leading 1):`,
+        `${first8M}₂`,
+        [
+          `${withHidden1}₂`,
+          `${flipBit(first8M, 0)}₂`,
+          `${flipBit(first8M, 2)}₂`,
+        ]
+      );
+
+      // Q4: Final 32-bit Hexadecimal value
+      const flipSignHex = ((f.u32 ^ 0x80000000) >>> 0).toString(16).toUpperCase().padStart(8, '0');
+      const expPlusHex  = (((parseInt(f.S, 2) << 31) | ((f.E_dec + 1) << 23) | parseInt(f.M_23, 2)) >>> 0).toString(16).toUpperCase().padStart(8, '0');
+      const expMinusHex = (((parseInt(f.S, 2) << 31) | ((f.E_dec - 1) << 23) | parseInt(f.M_23, 2)) >>> 0).toString(16).toUpperCase().padStart(8, '0');
+      const q4 = buildMCQ(
+        `Final 32-bit IEEE 754 hexadecimal representation:`,
+        `${f.hex8}₁₆`,
+        [`${flipSignHex}₁₆`, `${expPlusHex}₁₆`, `${expMinusHex}₁₆`]
+      );
+
+      return {
+        topic: 'FP',
+        type: 'FP_A',
+        badgeClass: 'badge-fp',
+        badgeText: 'IEEE 754 • Decimal → Hex',
+        title: 'IEEE 754 Single-Precision Floating Point (Decimal → Hex)',
+        statement: `Convert the decimal number <strong class="mono">${signStr}₁₀</strong> into IEEE 754 32-bit Single-Precision hexadecimal format.`,
+        steps: [q1, q2, q3, q4],
+        sol: {
+          signStr, fullBin, S: f.S, M_short: f.M_short, e_act: f.e_act,
+          E_dec: f.E_dec, E_bin: f.E_bin, M_23: f.M_23, first8M,
+          nibbles: groupNibbles(f.bin32), hex8: f.hex8
+        }
+      };
+    }
+
+    function genFloatTypeB() {
+      const val = pickDisjointFloatValue('STU_FP_B');
+      if (val === null) return null;
+
+      const f = encodeIEEE754(val);
+      // Verify reverse decode via DataView
+      const buf = new ArrayBuffer(4);
+      const dv = new DataView(buf);
+      dv.setUint32(0, f.u32, false);
+      const decodedVal = dv.getFloat32(0, false);
+      const decStr = decodedVal > 0 ? `+${decodedVal}` : `${decodedVal}`;
+
+      let sigDec = 1;
+      for (let k = 0; k < f.M_short.length; k++) {
+        if (f.M_short[k] === '1') sigDec += Math.pow(2, -(k + 1));
+      }
+      sigDec = Number(sigDec.toFixed(6));
+
+      const signWord = f.S === '0' ? 'Positive (+)' : 'Negative (-)';
+      const oppSign  = f.S === '0' ? 'Negative (-)' : 'Positive (+)';
+
+      // Q1: Sign (+/-) & Biased Exponent (E) in decimal
+      const q1 = buildMCQ(
+        `Sign polarity and Biased Exponent (E) in decimal for ${f.hex8}₁₆:`,
+        `${signWord}, E = ${f.E_dec}`,
+        [
+          `${oppSign}, E = ${f.E_dec}`,
+          `${signWord}, E = ${f.E_dec + 1}`,
+          `${signWord}, E = ${f.E_dec - 1}`,
+        ]
+      );
+
+      // Q2: Actual/Unbiased Exponent (e = E - 127)
+      const q2 = buildMCQ(
+        `Actual (unbiased) exponent e = E − 127:`,
+        `e = ${f.e_act}`,
+        [
+          `e = ${f.e_act + 1}`,
+          `e = ${f.e_act - 1}`,
+          `e = ${-f.e_act === f.e_act ? f.e_act + 2 : -f.e_act}`,
+        ]
+      );
+
+      // Q3: Restored Normalized Significand (1.M) in decimal
+      const q3 = buildMCQ(
+        `Restored normalized significand (1.M₂) in decimal:`,
+        `${sigDec}`,
+        [
+          `${Number((sigDec - 1).toFixed(6))}`,
+          `${Number((sigDec + 0.25).toFixed(6))}`,
+          `${Number((sigDec + 0.5).toFixed(6))}`,
+        ]
+      );
+
+      // Q4: Final Decimal value
+      const fmtS = (v) => (v > 0 ? `+${v}` : `${v}`);
+      const q4 = buildMCQ(
+        `Final decoded decimal value (-1)^S × (1.M) × 2^e:`,
+        decStr,
+        [fmtS(-decodedVal), fmtS(decodedVal * 2), fmtS(decodedVal / 2)]
+      );
+
+      return {
+        topic: 'FP',
+        type: 'FP_B',
+        badgeClass: 'badge-fp',
+        badgeText: 'IEEE 754 • Hex → Decimal',
+        title: 'IEEE 754 Single-Precision Floating Point (Hex → Decimal)',
+        statement: `Decode the IEEE 754 32-bit hexadecimal word <strong class="mono">${f.hex8}₁₆</strong> into its exact decimal value.`,
+        steps: [q1, q2, q3, q4],
+        sol: {
+          hex8: f.hex8, nibbles: groupNibbles(f.bin32), S: f.S, signWord,
+          E_bin: f.E_bin, E_dec: f.E_dec, e_act: f.e_act,
+          M_23: f.M_23, M_short: f.M_short, sigDec, decStr
+        }
+      };
+    }
+
+    /*************************************************************************
+     * 4. PROBLEM 2: DIRECT CACHE MAPPING (EVEN-PARITY STUDENT POOL)
+     *    - Enforces (PA + CS + BS) % 2 === 0
+     *    - BS in [3..10], L = CS - BS in [4..12], T = PA - CS in [2..12]
+     *    - Rotates across all 4 curriculum archetypes (A1..A4)
+     *************************************************************************/
+    function genCacheProblem(idx) {
+      const arch = (idx % 4) + 1;
+      let BS, L, CS, T, PA, sig = '';
+
+      for (let tries = 0; tries < 800; tries++) {
+        BS = randInt(3, 10);
+        L  = randInt(4, 10);
+        CS = L + BS;
+        T  = randInt(2, 12);
+        PA = CS + T;
+        if (PA < 12 || PA > 34) continue;
+        if ((PA + CS + BS) % 2 !== 0) continue; // Strict EVEN-PARITY student pool
+        sig = `STU_CACHE_A${arch}:PA${PA}_CS${CS}_BS${BS}`;
+        if (!usedSigs.has(sig)) break;
+        sig = '';
+      }
+      if (!sig) return null;
+      usedSigs.add(sig);
+
+      const mainStr  = formatBytes(PA);
+      const cacheStr = formatBytes(CS);
+      const blockStr = formatBytes(BS);
+      const lines    = Math.pow(2, L);
+      const dirBits  = lines * T;
+      const dirBytes = dirBits / 8; // Always integer since L >= 4 => lines >= 16
+
+      let statement = '', steps = [];
+
+      if (arch === 1) {
+        statement = `Consider a direct-mapped cache with Main Memory size <strong class="mono">${mainStr}</strong>, Cache size <strong class="mono">${cacheStr}</strong>, and Block size <strong class="mono">${blockStr}</strong>.`;
+        steps = [
+          buildMCQ(`Physical Address (PA) bits and Block Offset bits:`, `PA = ${PA} bits, Offset = ${BS} bits`, [
+            `PA = ${PA + 1} bits, Offset = ${BS} bits`,
+            `PA = ${PA} bits, Offset = ${BS + 1} bits`,
+            `PA = ${PA - 1} bits, Offset = ${BS - 1} bits`,
+          ]),
+          buildMCQ(`Number of Cache Lines and Line Index bits:`, `${lines} lines (${L} bits)`, [
+            `${lines * 2} lines (${L + 1} bits)`,
+            `${lines / 2} lines (${L - 1} bits)`,
+            `${lines * 4} lines (${L + 2} bits)`,
+          ]),
+          buildMCQ(`Number of bits in the Tag field:`, `${T} bits`, [
+            `${T + 1} bits`, `${T - 1} bits`, `${T + 2} bits`
+          ]),
+          buildMCQ(`Tag Directory Size (in bits and bytes):`, `${dirBits} bits (${dirBytes} Bytes)`, [
+            `${dirBits * 2} bits (${dirBytes * 2} Bytes)`,
+            `${dirBits / 2} bits (${dirBytes / 2} Bytes)`,
+            `${lines * (T + 1)} bits (${(lines * (T + 1)) / 8} Bytes)`,
+          ]),
+        ];
+      } else if (arch === 2) {
+        statement = `Consider a direct-mapped cache of size <strong class="mono">${cacheStr}</strong>, Block size <strong class="mono">${blockStr}</strong>, with <strong class="mono">${T} bits</strong> in the Tag field.`;
+        steps = [
+          buildMCQ(`Number of bits in the Block Offset:`, `${BS} bits`, [`${BS + 1} bits`, `${BS - 1} bits`, `${BS + 2} bits`]),
+          buildMCQ(`Number of bits in the Cache Line Index:`, `${L} bits`, [`${L + 1} bits`, `${L - 1} bits`, `${L + 2} bits`]),
+          buildMCQ(`Physical Address (PA) bits and Main Memory Size:`, `${PA} bits (${mainStr})`, [
+            `${PA + 1} bits (${formatBytes(PA + 1)})`,
+            `${PA - 1} bits (${formatBytes(PA - 1)})`,
+            `${PA + 2} bits (${formatBytes(PA + 2)})`,
+          ]),
+          buildMCQ(`Tag Directory Size (in bits and bytes):`, `${dirBits} bits (${dirBytes} Bytes)`, [
+            `${dirBits * 2} bits (${dirBytes * 2} Bytes)`,
+            `${dirBits / 2} bits (${dirBytes / 2} Bytes)`,
+            `${lines * (T + 1)} bits (${(lines * (T + 1)) / 8} Bytes)`,
+          ]),
+        ];
+      } else if (arch === 3) {
+        statement = `Consider a direct-mapped cache with Main Memory size <strong class="mono">${mainStr}</strong>, Block size <strong class="mono">${blockStr}</strong>, and <strong class="mono">${T} bits</strong> in the Tag field.`;
+        steps = [
+          buildMCQ(`Physical Address (PA) bits and Block Offset bits:`, `PA = ${PA} bits, Offset = ${BS} bits`, [
+            `PA = ${PA + 1} bits, Offset = ${BS} bits`,
+            `PA = ${PA} bits, Offset = ${BS + 1} bits`,
+            `PA = ${PA - 1} bits, Offset = ${BS - 1} bits`,
+          ]),
+          buildMCQ(`Number of bits in the Cache Line Index:`, `${L} bits`, [`${L + 1} bits`, `${L - 1} bits`, `${L + 2} bits`]),
+          buildMCQ(`Total Size of Cache Memory:`, `${cacheStr}`, [
+            `${formatBytes(CS + 1)}`, `${formatBytes(CS - 1)}`, `${formatBytes(CS + 2)}`
+          ]),
+          buildMCQ(`Tag Directory Size (in bits and bytes):`, `${dirBits} bits (${dirBytes} Bytes)`, [
+            `${dirBits * 2} bits (${dirBytes * 2} Bytes)`,
+            `${dirBits / 2} bits (${dirBytes / 2} Bytes)`,
+            `${lines * (T + 1)} bits (${(lines * (T + 1)) / 8} Bytes)`,
+          ]),
+        ];
+      } else {
+        statement = `A CPU generates <strong class="mono">${PA}-bit</strong> physical addresses with Block size <strong class="mono">${blockStr}</strong> and a direct-mapped cache having <strong class="mono">${lines} cache lines</strong>.`;
+        steps = [
+          buildMCQ(`Main Memory Size and Block Offset bits:`, `${mainStr}, Offset = ${BS} bits`, [
+            `${formatBytes(PA + 1)}, Offset = ${BS} bits`,
+            `${mainStr}, Offset = ${BS + 1} bits`,
+            `${formatBytes(PA - 1)}, Offset = ${BS - 1} bits`,
+          ]),
+          buildMCQ(`Line Index bits and Total Cache Size:`, `${L} bits, Cache = ${cacheStr}`, [
+            `${L + 1} bits, Cache = ${formatBytes(CS + 1)}`,
+            `${L - 1} bits, Cache = ${formatBytes(CS - 1)}`,
+            `${L} bits, Cache = ${formatBytes(CS + 1)}`,
+          ]),
+          buildMCQ(`Number of bits in the Tag field:`, `${T} bits`, [`${T + 1} bits`, `${T - 1} bits`, `${T + 2} bits`]),
+          buildMCQ(`Tag Directory Size (in bits and bytes):`, `${dirBits} bits (${dirBytes} Bytes)`, [
+            `${dirBits * 2} bits (${dirBytes * 2} Bytes)`,
+            `${dirBits / 2} bits (${dirBytes / 2} Bytes)`,
+            `${lines * (T + 1)} bits (${(lines * (T + 1)) / 8} Bytes)`,
+          ]),
+        ];
+      }
+
+      return {
+        topic: 'CACHE',
+        type: `CACHE_A${arch}`,
+        badgeClass: 'badge-cache',
+        badgeText: `Direct Cache • Archetype ${arch}`,
+        title: `Direct Cache Mapping (Archetype ${arch})`,
+        statement,
+        steps,
+        sol: { arch, PA, CS, BS, L, T, mainStr, cacheStr, blockStr, lines, dirBits, dirBytes }
+      };
+    }
+
+    /*************************************************************************
+     * 5. PROBLEM 3: UTF-8 ENCODING IN 2 STEPS (EVEN CODE POINTS ONLY)
+     *    - Enforces codePoint % 2 === 0
+     *    - Rotates across 2-byte, 3-byte, and 4-byte code points
+     *************************************************************************/
+    function encodeUTF8(cp) {
+      if (cp <= 0x7FF) {
+        const padded = padBin(cp, 11);
+        return {
+          byteCount: 2,
+          rangeLabel: 'U+0080 to U+07FF',
+          template: '2 Bytes: 110xxxxx 10xxxxxx',
+          payloadBits: 11,
+          rawBin: cp.toString(2),
+          paddedBin: padded,
+          chunks: [padded.slice(0, 5), padded.slice(5, 11)],
+          prefixes: ['110', '10'],
+          bytes: [0xC0 | (cp >> 6), 0x80 | (cp & 0x3F)]
+        };
+      } else if (cp <= 0xFFFF) {
+        const padded = padBin(cp, 16);
+        return {
+          byteCount: 3,
+          rangeLabel: 'U+0800 to U+FFFF',
+          template: '3 Bytes: 1110xxxx 10xxxxxx 10xxxxxx',
+          payloadBits: 16,
+          rawBin: cp.toString(2),
+          paddedBin: padded,
+          chunks: [padded.slice(0, 4), padded.slice(4, 10), padded.slice(10, 16)],
+          prefixes: ['1110', '10', '10'],
+          bytes: [0xE0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F)]
+        };
+      } else {
+        const padded = padBin(cp, 21);
+        return {
+          byteCount: 4,
+          rangeLabel: 'U+10000 to U+10FFFF',
+          template: '4 Bytes: 11110xxx 10xxxxxx 10xxxxxx 10xxxxxx',
+          payloadBits: 21,
+          rawBin: cp.toString(2),
+          paddedBin: padded,
+          chunks: [padded.slice(0, 3), padded.slice(3, 9), padded.slice(9, 15), padded.slice(15, 21)],
+          prefixes: ['11110', '10', '10', '10'],
+          bytes: [0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F)]
+        };
+      }
+    }
+
+    function genUTF8Problem(idx) {
+      const targetBytes = [2, 3, 4][idx % 3];
+      let cp = null, sig = '';
+
+      for (let tries = 0; tries < 600; tries++) {
+        if (targetBytes === 2) {
+          cp = randInt(0x0080, 0x07FE);
+        } else if (targetBytes === 3) {
+          const hi = pick([0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x8, 0x9]);
+          const m1 = hi === 0 ? randInt(0x8, 0xF) : pick([0x0, 0x2, 0x4, 0x6, 0x8, 0xA, 0xC]);
+          const m2 = randInt(0x0, 0xF);
+          const lo = pick([0x0, 0x2, 0x4, 0x6, 0x8, 0xA, 0xC, 0xE]); // Even
+          cp = (hi << 12) | (m1 << 8) | (m2 << 4) | lo;
+          if (cp >= 0xD800 && cp <= 0xDFFF) continue;
+        } else {
+          const base = randInt(0x1F00, 0x1F9F);
+          cp = (base << 4) | pick([0x0, 0x2, 0x4, 0x6, 0x8, 0xA, 0xC, 0xE]); // Even
+        }
+        if (cp % 2 !== 0) cp -= 1; // Guarantee EVEN code point
+        const cpHex = cp.toString(16).toUpperCase().padStart(4, '0');
+        sig = `STU_UTF8:U+${cpHex}`;
+        if (!usedSigs.has(sig)) break;
+        cp = null;
+      }
+      if (cp === null) return null;
+      usedSigs.add(sig);
+
+      const cpHex = cp.toString(16).toUpperCase().padStart(4, '0');
+      const utf = encodeUTF8(cp);
+      const hexBytes = utf.bytes.map(b => b.toString(16).toUpperCase().padStart(2, '0'));
+      const hexStr = hexBytes.join(' ');
+
+      const allTemplates = [
+        '1 Byte: 0xxxxxxx',
+        '2 Bytes: 110xxxxx 10xxxxxx',
+        '3 Bytes: 1110xxxx 10xxxxxx 10xxxxxx',
+        '4 Bytes: 11110xxx 10xxxxxx 10xxxxxx 10xxxxxx',
+      ];
+      const q9 = buildMCQ(
+        `Required UTF-8 byte length and bit template for U+${cpHex}:`,
+        utf.template,
+        allTemplates.filter(t => t !== utf.template)
+      );
+
+      const tweak = (bIdx, delta) => {
+        const copy = [...utf.bytes];
+        copy[bIdx] = (copy[bIdx] + delta) & 0xFF;
+        return copy.map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+      };
+      const q10 = buildMCQ(
+        `Final UTF-8 hexadecimal byte sequence for U+${cpHex}:`,
+        hexStr,
+        [tweak(0, 1), tweak(utf.bytes.length - 1, 2), tweak(0, 0x10)]
+      );
+
+      return {
+        topic: 'UTF8',
+        type: `UTF8_${utf.byteCount}B`,
+        badgeClass: 'badge-utf8',
+        badgeText: `UTF-8 • ${utf.byteCount}-Byte`,
+        title: `UTF-8 Character Encoding (${utf.byteCount}-Byte)`,
+        statement: `Encode Unicode code point <strong class="mono">U+${cpHex}</strong> into its variable-length <strong>UTF-8</strong> hexadecimal byte sequence.`,
+        steps: [q9, q10],
+        sol: {
+          cpHex, rangeLabel: utf.rangeLabel, byteCount: utf.byteCount,
+          template: utf.template, payloadBits: utf.payloadBits,
+          rawBin: utf.rawBin, paddedBin: utf.paddedBin,
+          chunks: utf.chunks, prefixes: utf.prefixes,
+          hexBytes, hexStr
+        }
+      };
+    }
+
+    /*************************************************************************
+     * 6. PRACTICE SET MANAGEMENT & LOCALSTORAGE PERSISTENCE
+     *************************************************************************/
+    function createPracticeSet(id) {
+      const fp    = (id % 2 === 1) ? genFloatTypeA() : genFloatTypeB();
+      const cache = genCacheProblem(id - 1);
+      const utf8  = genUTF8Problem(id - 1);
+      return { id, problems: [fp, cache, utf8].filter(Boolean) };
+    }
+
+    function ensureQuizState(setId) {
+      if (!quizState[setId]) {
+        quizState[setId] = { answers: {}, checked: false, revealSolutions: false };
+      }
+      return quizState[setId];
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETS, JSON.stringify(practiceSets));
+        localStorage.setItem(STORAGE_KEYS.SIGS, JSON.stringify([...usedSigs]));
+        if (bestScore) localStorage.setItem(STORAGE_KEYS.BEST, JSON.stringify(bestScore));
+      } catch (e) {
+        showToast('Warning: localStorage quota reached.');
+      }
+      updateHeaderStats();
+    }
+
+    function loadState() {
+      try {
+        const sSets = localStorage.getItem(STORAGE_KEYS.SETS);
+        const sSigs = localStorage.getItem(STORAGE_KEYS.SIGS);
+        const sBest = localStorage.getItem(STORAGE_KEYS.BEST);
+        if (sSigs) usedSigs = new Set(JSON.parse(sSigs));
+        if (sSets) practiceSets = JSON.parse(sSets);
+        if (sBest) bestScore = JSON.parse(sBest);
+      } catch {
+        practiceSets = [];
+        usedSigs = new Set();
+        bestScore = null;
+      }
+
+      if (practiceSets.length === 0) {
+        for (let i = 1; i <= 3; i++) {
+          practiceSets.push(createPracticeSet(i));
+        }
+        saveState();
+      }
+      activeSetId = practiceSets[0].id;
+      updateHeaderStats();
+    }
+
+    function generateSets(count) {
+      const startId = practiceSets.length + 1;
+      for (let i = 0; i < count; i++) {
+        practiceSets.push(createPracticeSet(startId + i));
+      }
+      activeSetId = practiceSets[practiceSets.length - 1].id;
+      saveState();
+      populateSetSelector();
+      renderActiveSet();
+      showToast(`Generated ${count} new unique Practice Set(s)!`);
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('stat-sets').textContent = `${practiceSets.length}`;
+      document.getElementById('stat-best').textContent = bestScore
+        ? `${bestScore.score} / ${bestScore.total}`
+        : '—';
+    }
+
+    function populateSetSelector() {
+      const sel = document.getElementById('set-selector');
+      sel.innerHTML = practiceSets.map(s =>
+        `<option value="${s.id}" ${s.id === activeSetId ? 'selected' : ''}>Practice Set #${s.id} (10 Questions)</option>`
+      ).join('');
+    }
+
+    /*************************************************************************
+     * 7. WORKED SOLUTION & VISUAL DIAGRAM RENDERERS
+     *************************************************************************/
+    function buildWorkedSolutionHTML(prob) {
+      const s = prob.sol;
+      if (prob.type === 'FP_A') {
+        return `
+          <div class="solution-box">
+            <div class="solution-title">Step-by-Step Worked Solution (Decimal → IEEE 754)</div>
+            <div class="sol-line"><strong>Step 1 (Sign &amp; Normalize):</strong> ${s.signStr}₁₀ &rarr; <span class="mono">S = ${s.S}</span>, Binary = <span class="mono">${s.fullBin}₂</span> &rarr; Normalized = <strong class="mono">1.${s.M_short}₂ × 2^${s.e_act}</strong>.</div>
+            <div class="sol-line"><strong>Step 2 (Biased Exponent):</strong> <span class="mono">E = ${s.e_act} + 127 = ${s.E_dec}₁₀ = ${s.E_bin}₂</span>.</div>
+            <div class="sol-line"><strong>Step 3 (23-Bit Mantissa):</strong> Drop hidden <span class="mono">1.</span> &rarr; first 8 bits = <strong class="mono">${s.first8M}₂</strong>.</div>
+            <div class="diagram-row">
+              <div class="diag-box diag-sign"><small>Sign (1b)</small><strong>${s.S}</strong></div>
+              <div class="diag-box diag-exp"><small>Biased Exp (8b)</small><strong>${s.E_bin}</strong></div>
+              <div class="diag-box diag-mant"><small>Mantissa (23b)</small><strong>${s.M_23}</strong></div>
+            </div>
+            <div class="sol-line"><strong>Step 4 (32-Bit Hex):</strong> <span class="mono">${s.nibbles}₂</span> &rarr; <strong class="mono">${s.hex8}₁₆</strong></div>
+          </div>
+        `;
+      }
+
+      if (prob.type === 'FP_B') {
+        return `
+          <div class="solution-box">
+            <div class="solution-title">Step-by-Step Worked Solution (IEEE 754 Hex → Decimal)</div>
+            <div class="sol-line"><strong>Expand Hex to 32-Bit Binary:</strong> <span class="mono">${s.hex8}₁₆ = ${s.nibbles}₂</span>.</div>
+            <div class="diagram-row">
+              <div class="diag-box diag-sign"><small>Sign (1b)</small><strong>${s.S}</strong></div>
+              <div class="diag-box diag-exp"><small>Biased Exp (8b)</small><strong>${s.E_bin}</strong></div>
+              <div class="diag-box diag-mant"><small>Mantissa (23b)</small><strong>${s.M_23}</strong></div>
+            </div>
+            <div class="sol-line"><strong>Step 1 &amp; 2 (Sign &amp; Exponent):</strong> <span class="mono">S = ${s.S}</span> (${s.signWord}), <span class="mono">E = ${s.E_dec}₁₀</span> &rarr; <strong class="mono">e = ${s.E_dec} − 127 = ${s.e_act}</strong>.</div>
+            <div class="sol-line"><strong>Step 3 &amp; 4 (Significand &amp; Value):</strong> Restore hidden <span class="mono">1.</span> &rarr; <span class="mono">1.${s.M_short}₂ = ${s.sigDec}</span> &rarr; <span class="mono">(-1)^${s.S} × ${s.sigDec} × 2^${s.e_act} = </span><strong class="mono">${s.decStr}</strong></div>
+          </div>
+        `;
+      }
+
+      if (prob.topic === 'CACHE') {
+        return `
+          <div class="solution-box">
+            <div class="solution-title">Step-by-Step Worked Solution (Direct Cache Mapping)</div>
+            <div class="diagram-row">
+              <div class="diag-box diag-tag"><small>Tag Field</small><strong>${s.T} bits</strong></div>
+              <div class="diag-box diag-idx"><small>Line Index</small><strong>${s.L} bits (${s.lines} lines)</strong></div>
+              <div class="diag-box diag-off"><small>Block Offset</small><strong>${s.BS} bits (${s.blockStr})</strong></div>
+            </div>
+            <div class="sol-line">• <strong>Physical Address (PA):</strong> <span class="mono">${s.mainStr} = 2^${s.PA} Bytes</span> &rarr; <strong class="mono">${s.PA} bits</strong>.</div>
+            <div class="sol-line">• <strong>Block Offset:</strong> <span class="mono">${s.blockStr} = 2^${s.BS} Bytes</span> &rarr; <strong class="mono">${s.BS} bits</strong>.</div>
+            <div class="sol-line">• <strong>Cache Lines &amp; Index:</strong> <span class="mono">${s.cacheStr} ÷ ${s.blockStr} = ${s.lines} = 2^${s.L}</span> &rarr; <strong class="mono">${s.L} bits</strong>.</div>
+            <div class="sol-line">• <strong>Tag Bits:</strong> <span class="mono">${s.PA} − (${s.L} + ${s.BS}) = </span><strong class="mono">${s.T} bits</strong>.</div>
+            <div class="sol-line">• <strong>Tag Directory Size:</strong> <span class="mono">${s.lines} × ${s.T} bits = ${s.dirBits} bits ÷ 8 = </span><strong class="mono">${s.dirBytes} Bytes</strong>.</div>
+          </div>
+        `;
+      }
+
+      // UTF-8 Visual Breakdown
+      const byteBoxes = s.prefixes.map((pref, idx) => `
+        <div class="diag-box diag-utf">
+          <small>Byte ${idx + 1} &rarr; ${s.hexBytes[idx]}₁₆</small>
+          <span class="utf-pref">${pref}</span><span class="utf-pay">${s.chunks[idx]}</span>
+        </div>
+      `).join('');
+
+      return `
+        <div class="solution-box">
+          <div class="solution-title">Step-by-Step Worked Solution (UTF-8 Slot-Filling Breakdown)</div>
+          <div class="sol-line"><strong>Step 1 (Range &amp; Template):</strong> <span class="mono">U+${s.cpHex}</span> lies in <span class="mono">${s.rangeLabel}</span> &rarr; <strong class="mono">${s.template}</strong>.</div>
+          <div class="sol-line"><strong>Raw Binary &rarr; Padded (${s.payloadBits} bits):</strong> <span class="mono">${s.rawBin}₂</span> &rarr; <span class="mono">${s.chunks.join(' | ')}₂</span>.</div>
+          <div class="diagram-row">${byteBoxes}</div>
+          <div class="sol-line"><strong>Step 2 (Final UTF-8 Hex):</strong> <strong class="mono">${s.hexStr}</strong></div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 8. MAIN RENDERER (INTERACTIVE QUIZ MODE & SOLVED STUDY GUIDE MODE)
+     *************************************************************************/
+    function getVisibleProblems(setObj) {
+      if (topicFilter === 'ALL') return setObj.problems;
+      return setObj.problems.filter(p => p.topic === topicFilter);
+    }
+
+    function renderActiveSet() {
+      const setObj = practiceSets.find(s => s.id === activeSetId) || practiceSets[0];
+      if (!setObj) return;
+
+      const qState = ensureQuizState(setObj.id);
+      const visibleProblems = getVisibleProblems(setObj);
+      const totalQs = visibleProblems.reduce((sum, p) => sum + p.steps.length, 0);
+
+      // Compute score if checked
+      let scoreBannerHTML = '';
+      if (viewMode === 'quiz' && qState.checked) {
+        let correctCount = 0;
+        visibleProblems.forEach(prob => {
+          prob.steps.forEach((step, sIdx) => {
+            const qKey = `${prob.topic}_${sIdx}`;
+            if (qState.answers[qKey] === step.answerIndex) correctCount++;
+          });
+        });
+        const isPerfect = correctCount === totalQs;
+        scoreBannerHTML = `
+          <div class="score-banner ${isPerfect ? 'perfect' : ''}">
+            <div>
+              <div class="score-num">Your Score: ${correctCount} / ${totalQs} (${Math.round((correctCount / totalQs) * 100)}%)</div>
+              <div style="font-size:12px; color:var(--slate-600);">
+                ${isPerfect ? 'Excellent work! Every step is 100% correct.' : 'Review the red/green highlights below or reveal the worked solutions.'}
+              </div>
+            </div>
+            <div class="btn-row no-print">
+              <button class="btn btn-emerald" onclick="toggleRevealSolutions()">
+                ${qState.revealSolutions ? 'Hide Worked Solutions' : 'Reveal Worked Solutions'}
+              </button>
+              <button class="btn btn-outline" onclick="retryCurrentQuiz()">Retry Quiz</button>
+            </div>
+          </div>
+        `;
+      }
+
+      let qNum = 1;
+      const problemsHTML = visibleProblems.map((prob, pIdx) => {
+        const stepsHTML = prob.steps.map((step, sIdx) => {
+          const curQ = qNum++;
+          const qKey = `${prob.topic}_${sIdx}`;
+          const chosen = qState.answers[qKey];
+
+          const optsHTML = step.options.map((optText, oIdx) => {
+            const letter = ['A', 'B', 'C', 'D'][oIdx];
+            let cls = 'opt-card';
+            let mark = '';
+
+            if (viewMode === 'study') {
+              if (oIdx === step.answerIndex) {
+                cls += ' correct';
+                mark = '<span class="opt-mark">✓</span>';
+              }
+            } else {
+              // Interactive Quiz Mode
+              if (!qState.checked) {
+                cls += ' clickable';
+                if (chosen === oIdx) cls += ' selected';
+              } else {
+                if (oIdx === step.answerIndex) {
+                  cls += ' correct';
+                  mark = '<span class="opt-mark">✓</span>';
+                } else if (chosen === oIdx && chosen !== step.answerIndex) {
+                  cls += ' wrong';
+                  mark = '<span class="opt-mark">✗</span>';
+                }
+              }
+            }
+
+            const clickAttr = (viewMode === 'quiz' && !qState.checked)
+              ? `onclick="selectOption('${qKey}', ${oIdx})"`
+              : '';
+
+            return `
+              <button type="button" class="${cls}" ${clickAttr}>
+                <span class="opt-letter">${letter}</span>
+                <span class="mono">${optText}</span>
+                ${mark}
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="step-item">
+              <div class="step-prompt"><span class="q-pill">Q${curQ}</span> ${step.prompt}</div>
+              <div class="opts-grid">${optsHTML}</div>
+            </div>
+          `;
+        }).join('');
+
+        const showSol = (viewMode === 'study') || (viewMode === 'quiz' && qState.checked && qState.revealSolutions);
+
+        return `
+          <div class="problem-block">
+            <div class="problem-head">
+              <span class="problem-title">Problem ${pIdx + 1}: ${prob.title}</span>
+              <span class="badge ${prob.badgeClass}">${prob.badgeText}</span>
+            </div>
+            <div class="problem-stmt">${prob.statement}</div>
+            ${stepsHTML}
+            ${showSol ? buildWorkedSolutionHTML(prob) : ''}
+          </div>
+        `;
+      }).join('');
+
+      const quizFooterHTML = (viewMode === 'quiz') ? `
+        <div class="quiz-actions no-print">
+          <div style="font-size:12.5px; color:var(--slate-600);">
+            Select your answers above, then click <strong>Check My Answers</strong> to grade this practice set.
+          </div>
+          <div class="btn-row">
+            ${!qState.checked
+              ? `<button class="btn btn-indigo" onclick="checkQuizAnswers()">Check My Answers</button>`
+              : `<button class="btn btn-outline" onclick="retryCurrentQuiz()">Reset &amp; Retry</button>`
+            }
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('practice-container').innerHTML = `
+        <article class="practice-sheet">
+          <div class="sheet-header">
+            <div>
+              <h2 class="sheet-title">Practice Set #${setObj.id} — ${viewMode === 'study' ? 'Solved Study Guide' : 'Interactive Mock Quiz'}</h2>
+              <div class="sheet-sub">CS212P Computer Organization &amp; Architecture • ${totalQs} Multiple-Choice Questions</div>
+            </div>
+            <span class="badge badge-indigo">${viewMode === 'study' ? 'All Answers & Solutions Shown' : 'Interactive Mode'}</span>
+          </div>
+          ${scoreBannerHTML}
+          ${problemsHTML}
+          ${quizFooterHTML}
+        </article>
+      `;
+    }
+
+    /*************************************************************************
+     * 9. INTERACTIVE ACTIONS, PRINT & RESET
+     *************************************************************************/
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('btn-mode-quiz').classList.toggle('active', mode === 'quiz');
+      document.getElementById('btn-mode-study').classList.toggle('active', mode === 'study');
+      renderActiveSet();
+    }
+
+    function selectPracticeSet(id) {
+      activeSetId = id;
+      renderActiveSet();
+    }
+
+    function setTopicFilter(val) {
+      topicFilter = val;
+      renderActiveSet();
+    }
+
+    function selectOption(qKey, optIdx) {
+      const qState = ensureQuizState(activeSetId);
+      if (qState.checked) return;
+      qState.answers[qKey] = optIdx;
+      renderActiveSet();
+    }
+
+    function checkQuizAnswers() {
+      const setObj = practiceSets.find(s => s.id === activeSetId);
+      if (!setObj) return;
+      const qState = ensureQuizState(activeSetId);
+      const visibleProblems = getVisibleProblems(setObj);
+      const totalQs = visibleProblems.reduce((sum, p) => sum + p.steps.length, 0);
+
+      let score = 0;
+      visibleProblems.forEach(prob => {
+        prob.steps.forEach((step, sIdx) => {
+          const qKey = `${prob.topic}_${sIdx}`;
+          if (qState.answers[qKey] === step.answerIndex) score++;
+        });
+      });
+
+      qState.checked = true;
+      qState.revealSolutions = false;
+
+      // Update Best Score (for full 10-question mock or higher ratio)
+      if (!bestScore || (score / totalQs) > (bestScore.score / bestScore.total) || (score / totalQs === bestScore.score / bestScore.total && totalQs >= bestScore.total)) {
+        bestScore = { score, total: totalQs };
+        saveState();
+      }
+
+      renderActiveSet();
+      showToast(`Graded! You scored ${score} / ${totalQs}.`);
+    }
+
+    function toggleRevealSolutions() {
+      const qState = ensureQuizState(activeSetId);
+      qState.revealSolutions = !qState.revealSolutions;
+      renderActiveSet();
+    }
+
+    function retryCurrentQuiz() {
+      quizState[activeSetId] = { answers: {}, checked: false, revealSolutions: false };
+      renderActiveSet();
+    }
+
+    function toggleCheatSheet() {
+      const body = document.getElementById('cheat-body');
+      body.classList.toggle('hidden');
+      document.getElementById('cheat-toggle-lbl').textContent = body.classList.contains('hidden') ? 'Show ▼' : 'Hide ▲';
+    }
+
+    function printStudyGuide() {
+      const prevMode = viewMode;
+      if (viewMode !== 'study') {
+        setViewMode('study');
+      }
+      setTimeout(() => {
+        window.print();
+        if (prevMode !== 'study') {
+          setViewMode(prevMode);
+        }
+      }, 120);
+    }
+
+    function openResetModal()  { document.getElementById('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+
+    function confirmResetHistory() {
+      localStorage.removeItem(STORAGE_KEYS.SETS);
+      localStorage.removeItem(STORAGE_KEYS.SIGS);
+      localStorage.removeItem(STORAGE_KEYS.BEST);
+      practiceSets = [];
+      usedSigs = new Set();
+      bestScore = null;
+      for (const k of Object.keys(quizState)) delete quizState[k];
+      closeResetModal();
+      loadState();
+      populateSetSelector();
+      renderActiveSet();
+      showToast('Practice history reset. Generated 3 fresh sets.');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    /*************************************************************************
+     * 10. INITIALIZATION
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateSetSelector();
+      renderActiveSet();
+    });
+  </script>
+</body>
+</html>
